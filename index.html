@@ -33,13 +33,14 @@
       border: 2px solid #0f172a;
       box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
     }
-    .vr-active #top-bar,
-    .vr-active #controls-panel,
-    .vr-active #split-slider-handle,
-    .vr-active #vr-badge-hint {
+    /* Modo Pantalla Completa (oculta menú, mantiene visor y comparador si está activo) */
+    .fullscreen-active #top-bar,
+    .fullscreen-active #controls-panel,
+    .fullscreen-active #vr-badge-hint,
+    .fullscreen-active #quick-source-bar {
       display: none !important;
     }
-    .vr-active #viewport-wrapper {
+    .fullscreen-active #viewport-wrapper {
       position: fixed !important;
       inset: 0 !important;
       width: 100vw !important;
@@ -49,11 +50,11 @@
       border: none !important;
       background: #000 !important;
     }
-    .vr-active #gl-canvas {
+    .fullscreen-active #gl-canvas {
       width: 100vw !important;
       height: 100vh !important;
     }
-    .vr-active #exit-vr-btn {
+    .fullscreen-active #exit-fs-btn {
       display: flex !important;
     }
   </style>
@@ -79,10 +80,16 @@
         <span>Mapa Óptico</span>
       </button>
 
-      <!-- Botón Modo VR -->
+      <!-- Botón Pantalla Completa (Ocultar Menú) -->
+      <button id="btn-fullscreen" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow flex items-center gap-1.5 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+        <span>Pantalla Completa</span>
+      </button>
+
+      <!-- Botón Modo VR Directo -->
       <button id="btn-vr-mode" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow flex items-center gap-1.5 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-        <span>Modo VR (Visor)</span>
+        <span>Modo VR</span>
       </button>
     </div>
   </header>
@@ -95,9 +102,9 @@
       <div id="viewport-wrapper" class="relative w-full aspect-[4/3] sm:aspect-[16/10] bg-black rounded-2xl overflow-hidden border border-slate-800 shadow-2xl select-none">
         <canvas id="gl-canvas" class="w-full h-full block"></canvas>
 
-        <!-- Botón salir de VR (oculto por defecto) -->
-        <button id="exit-vr-btn" type="button" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[10000] bg-slate-900/80 hover:bg-slate-800 text-white/90 text-xs px-4 py-2 rounded-full border border-slate-700 backdrop-blur items-center gap-1.5">
-          <span>✕ Salir de VR</span>
+        <!-- Botón salir de Pantalla Completa (oculto por defecto) -->
+        <button id="exit-fs-btn" type="button" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[10000] bg-slate-900/80 hover:bg-slate-800 text-white/95 text-xs font-medium px-4 py-2 rounded-full border border-slate-700 backdrop-blur items-center gap-1.5 shadow-lg">
+          <span>✕ Mostrar Menú</span>
         </button>
 
         <!-- Deslizador de Comparación (Newton vs Newton +) -->
@@ -126,7 +133,7 @@
       </div>
 
       <!-- Barra rápida de Fuente de Imagen y Plano de Enfoque -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-900/70 p-3 rounded-xl border border-slate-800">
+      <div id="quick-source-bar" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-900/70 p-3 rounded-xl border border-slate-800">
         <!-- Fuente Visual -->
         <div>
           <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Escena / Fuente Visual</label>
@@ -841,20 +848,36 @@
       btn.addEventListener('click', () => setViewMode(btn.dataset.view));
     });
 
-    document.getElementById('btn-vr-mode').addEventListener('click', async () => {
+    // Función común para entrar/salir de pantalla completa (oculta menú en Monocular o VR)
+    async function enterFullscreen() {
       await requestGyroPermission();
-      setViewMode('vr');
-      document.body.classList.add('vr-active');
+      document.body.classList.add('fullscreen-active');
       if (document.documentElement.requestFullscreen) {
         document.documentElement.requestFullscreen().catch(() => {});
       }
-    });
+    }
 
-    document.getElementById('exit-vr-btn').addEventListener('click', () => {
-      document.body.classList.remove('vr-active');
+    function exitFullscreen() {
+      document.body.classList.remove('fullscreen-active');
       if (document.fullscreenElement) {
         document.exitFullscreen().catch(() => {});
       }
+    }
+
+    // Botón Pantalla Completa (mantiene el modo actual: Monocular o VR)
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      enterFullscreen();
+    });
+
+    // Botón Modo VR (cambia a VR Side-by-Side y entra en pantalla completa)
+    document.getElementById('btn-vr-mode').addEventListener('click', () => {
+      setViewMode('vr');
+      enterFullscreen();
+    });
+
+    // Botón Salir de Pantalla Completa / Mostrar Menú
+    document.getElementById('exit-fs-btn').addEventListener('click', () => {
+      exitFullscreen();
     });
 
     document.getElementById('btn-heatmap').addEventListener('click', (e) => {
