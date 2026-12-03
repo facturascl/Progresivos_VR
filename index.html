@@ -1,537 +1,468 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Simulador Óptico Progresivo — Newton &amp; Newton +</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            margin: 0;
-            background-color: #090d16;
-            color: #f1f5f9;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            overflow-x: hidden;
-        }
-
-        input[type="range"] {
-            -webkit-appearance: none;
-            width: 100%;
-            height: 6px;
-            background: #1e293b;
-            border-radius: 999px;
-            outline: none;
-        }
-
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: #38bdf8;
-            cursor: pointer;
-            border: 2px solid #0f172a;
-            box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
-        }
-
-        .vr-active #top-bar,
-        .vr-active #controls-panel,
-        .vr-active #split-slider-handle,
-        .vr-active #vr-badge-hint {
-            display: none !important;
-        }
-
-        .vr-active #viewport-wrapper {
-            position: fixed !important;
-            inset: 0 !important;
-            width: 100vw !important;
-            height: 100vh !important;
-            z-index: 9999 !important;
-            border-radius: 0 !important;
-            border: none !important;
-            background: #000 !important;
-        }
-
-        .vr-active #gl-canvas {
-            width: 100vw !important;
-            height: 100vh !important;
-        }
-
-        .vr-active #exit-vr-btn {
-            display: flex !important;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Simulador Óptico Progresivo — Newton &amp; Newton +</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background-color: #090d16;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+    }
+    .vr-active #top-bar,
+    .vr-active #controls-panel,
+    .vr-active #split-slider-handle,
+    .vr-active #vr-badge-hint {
+      display: none !important;
+    }
+    .vr-active #viewport-wrapper {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      z-index: 9999 !important;
+      border-radius: 0 !important;
+      border: none !important;
+      background: #000 !important;
+    }
+    .vr-active #gl-canvas {
+      width: 100vw !important;
+      height: 100vh !important;
+    }
+    .vr-active #exit-vr-btn {
+      display: flex !important;
+    }
+  </style>
 </head>
-
 <body class="min-h-screen flex flex-col">
 
-    <!-- Barra Superior -->
-    <header id="top-bar"
-        class="bg-slate-900/90 backdrop-blur border-b border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
-        <div class="flex items-center gap-2.5">
-            <div
-                class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center font-bold text-white shadow">
-                N+
-            </div>
-            <div>
-                <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">Simulador Óptico
-                    Progresivo</h1>
-                <p class="text-[11px] text-slate-400">Calibrado para <span
-                        class="text-sky-400 font-medium">Newton</span> &amp; <span
-                        class="text-emerald-400 font-medium">Newton +</span> (Netline Freeform)</p>
-            </div>
+  <!-- Barra Superior -->
+  <header id="top-bar" class="bg-slate-900/90 backdrop-blur border-b border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center font-bold text-white shadow">
+        N+
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">Simulador Óptico Progresivo</h1>
+        <p class="text-[11px] text-slate-400">Calibrado para <span class="text-sky-400 font-medium">Newton</span> &amp; <span class="text-emerald-400 font-medium">Newton +</span> (Netline Freeform)</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 flex-wrap">
+      <!-- Botón Mapa Óptico -->
+      <button id="btn-heatmap" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1.5 transition">
+        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+        <span>Mapa Óptico</span>
+      </button>
+
+      <!-- Botón Modo VR -->
+      <button id="btn-vr-mode" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow flex items-center gap-1.5 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+        <span>Modo VR (Visor)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="flex-1 max-w-6xl w-full mx-auto p-3 sm:p-5 flex flex-col lg:flex-row gap-4">
+
+    <!-- Visor Gráfico (Canvas WebGL) -->
+    <section class="flex-1 flex flex-col gap-2.5">
+      <div id="viewport-wrapper" class="relative w-full aspect-[4/3] sm:aspect-[16/10] bg-black rounded-2xl overflow-hidden border border-slate-800 shadow-2xl select-none">
+        <canvas id="gl-canvas" class="w-full h-full block"></canvas>
+
+        <!-- Botón salir de VR (oculto por defecto) -->
+        <button id="exit-vr-btn" type="button" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[10000] bg-slate-900/80 hover:bg-slate-800 text-white/90 text-xs px-4 py-2 rounded-full border border-slate-700 backdrop-blur items-center gap-1.5">
+          <span>✕ Salir de VR</span>
+        </button>
+
+        <!-- Deslizador de Comparación (Newton vs Newton +) -->
+        <div id="split-slider-handle" class="hidden absolute inset-y-0 left-1/2 -translate-x-1/2 w-8 cursor-ew-resize flex items-center justify-center z-20">
+          <div class="w-0.5 h-full bg-sky-400 shadow-[0_0_10px_#38bdf8]"></div>
+          <div class="absolute w-8 h-8 rounded-full bg-slate-900 border-2 border-sky-400 text-sky-400 flex items-center justify-center text-xs font-bold shadow-lg">
+            ↔
+          </div>
+          <span class="absolute top-3 right-6 bg-slate-900/85 text-sky-300 text-[11px] font-semibold px-2 py-0.5 rounded border border-slate-700 whitespace-nowrap">
+            Newton
+          </span>
+          <span class="absolute top-3 left-6 bg-slate-900/85 text-emerald-300 text-[11px] font-semibold px-2 py-0.5 rounded border border-slate-700 whitespace-nowrap">
+            Newton +
+          </span>
         </div>
 
-        <div class="flex items-center gap-2 flex-wrap">
-            <!-- Botón Mapa Óptico -->
-            <button id="btn-heatmap" type="button"
-                class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1.5 transition">
-                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-                </svg>
-                <span>Mapa Óptico</span>
-            </button>
-
-            <!-- Botón Modo VR -->
-            <button id="btn-vr-mode" type="button"
-                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow flex items-center gap-1.5 transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                </svg>
-                <span>Modo VR (Visor)</span>
-            </button>
+        <!-- Etiqueta informativa flotante -->
+        <div id="vr-badge-hint" class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <span id="status-pill" class="bg-slate-950/80 backdrop-blur text-slate-300 text-[11px] px-2.5 py-1 rounded-full border border-slate-800">
+            Monocular (OD) · Newton + (M)
+          </span>
+          <span id="gyro-pill" class="bg-slate-950/80 backdrop-blur text-sky-300 text-[11px] px-2.5 py-1 rounded-full border border-slate-800">
+            Plano: Auto (Giroscopio)
+          </span>
         </div>
-    </header>
+      </div>
 
-    <!-- Contenido Principal -->
-    <main class="flex-1 max-w-6xl w-full mx-auto p-3 sm:p-5 flex flex-col lg:flex-row gap-4">
+      <!-- Barra rápida de Fuente de Imagen y Plano de Enfoque -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-900/70 p-3 rounded-xl border border-slate-800">
+        <!-- Fuente Visual -->
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Escena / Fuente Visual</label>
+          <div class="grid grid-cols-4 gap-1.5 text-xs">
+            <button type="button" data-source="office" class="src-btn bg-sky-600 text-white font-medium py-1.5 px-2 rounded-lg transition">Oficina</button>
+            <button type="button" data-source="reading" class="src-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition">Lectura</button>
+            <button type="button" data-source="grid" class="src-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition">Amsler</button>
+            <button type="button" data-source="camera" id="btn-camera" class="src-btn bg-slate-800 hover:bg-slate-700 text-emerald-300 font-medium py-1.5 px-2 rounded-lg transition">📷 Cámara</button>
+          </div>
+          <div class="mt-2 flex items-center justify-between">
+            <label class="text-[11px] text-sky-400 hover:text-sky-300 cursor-pointer underline">
+              Subir foto propia
+              <input type="file" id="upload-img" accept="image/*" class="hidden" />
+            </label>
+            <span id="camera-error" class="text-[11px] text-rose-400 hidden">No se pudo iniciar la cámara</span>
+          </div>
+        </div>
 
-        <!-- Visor Gráfico (Canvas WebGL) -->
-        <section class="flex-1 flex flex-col gap-2.5">
-            <div id="viewport-wrapper"
-                class="relative w-full aspect-[4/3] sm:aspect-[16/10] bg-black rounded-2xl overflow-hidden border border-slate-800 shadow-2xl select-none">
-                <canvas id="gl-canvas" class="w-full h-full block"></canvas>
+        <!-- Plano de Enfoque del Objeto -->
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Plano de Enfoque del Objeto</label>
+          <div class="grid grid-cols-4 gap-1.5 text-xs">
+            <button type="button" data-plane="auto" class="plane-btn bg-sky-600 text-white font-medium py-1.5 px-2 rounded-lg transition">Auto</button>
+            <button type="button" data-plane="far" class="plane-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition">Lejos</button>
+            <button type="button" data-plane="mid" class="plane-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition">Medio</button>
+            <button type="button" data-plane="near" class="plane-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition">Cerca</button>
+          </div>
+          <p class="text-[10px] text-slate-400 mt-1.5 leading-tight">
+            <strong>Auto:</strong> inclina el iPad/celular para simular el cambio de distancia. Fijos bloquean la distancia del objeto.
+          </p>
+        </div>
+      </div>
+    </section>
 
-                <!-- Botón salir de VR (oculto por defecto) -->
-                <button id="exit-vr-btn" type="button"
-                    class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[10000] bg-slate-900/80 hover:bg-slate-800 text-white/90 text-xs px-4 py-2 rounded-full border border-slate-700 backdrop-blur items-center gap-1.5">
-                    <span>✕ Salir de VR</span>
-                </button>
+    <!-- Panel de Controles Clínicos y Diseño Netline -->
+    <aside id="controls-panel" class="w-full lg:w-[370px] flex flex-col gap-3">
 
-                <!-- Deslizador de Comparación (Newton vs Newton +) -->
-                <div id="split-slider-handle"
-                    class="hidden absolute inset-y-0 left-1/2 -translate-x-1/2 w-8 cursor-ew-resize flex items-center justify-center z-20">
-                    <div class="w-0.5 h-full bg-sky-400 shadow-[0_0_10px_#38bdf8]"></div>
-                    <div
-                        class="absolute w-8 h-8 rounded-full bg-slate-900 border-2 border-sky-400 text-sky-400 flex items-center justify-center text-xs font-bold shadow-lg">
-                        ↔
-                    </div>
-                    <span
-                        class="absolute top-3 right-6 bg-slate-900/85 text-sky-300 text-[11px] font-semibold px-2 py-0.5 rounded border border-slate-700 whitespace-nowrap">
-                        Newton
-                    </span>
-                    <span
-                        class="absolute top-3 left-6 bg-slate-900/85 text-emerald-300 text-[11px] font-semibold px-2 py-0.5 rounded border border-slate-700 whitespace-nowrap">
-                        Newton +
-                    </span>
-                </div>
+      <!-- Selección de Producto Netline (Newton vs Newton +) -->
+      <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Diseño Progresivo</span>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">Netline Freeform</span>
+        </div>
 
-                <!-- Etiqueta informativa flotante -->
-                <div id="vr-badge-hint"
-                    class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-                    <span id="status-pill"
-                        class="bg-slate-950/80 backdrop-blur text-slate-300 text-[11px] px-2.5 py-1 rounded-full border border-slate-800">
-                        Vista Monocular · Ojo Derecho (OD) · Newton + (M - 16mm)
-                    </span>
-                    <span id="gyro-pill"
-                        class="bg-slate-950/80 backdrop-blur text-sky-300 text-[11px] px-2.5 py-1 rounded-full border border-slate-800">
-                        Plano: Auto (Giroscopio)
-                    </span>
-                </div>
+        <div class="grid grid-cols-3 gap-1.5 text-xs mb-3">
+          <button type="button" data-design="newton" class="design-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-2 px-2 rounded-xl font-medium transition border border-transparent">
+            Newton
+          </button>
+          <button type="button" data-design="newton_plus" class="design-btn bg-emerald-600/20 text-emerald-300 border border-emerald-500/60 py-2 px-2 rounded-xl font-semibold transition">
+            Newton +
+          </button>
+          <button type="button" data-design="compare" class="design-btn bg-slate-800 hover:bg-slate-700 text-sky-300 py-2 px-2 rounded-xl font-medium transition border border-transparent">
+            Comparar
+          </button>
+        </div>
+
+        <!-- Ficha breve dinámica del diseño -->
+        <div id="design-info-box" class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-2.5 text-[11px] text-slate-300 mb-3 leading-relaxed">
+          <strong class="text-emerald-400">Newton + (Progressiv Pro):</strong> Optimización de vista cercana (<em>Near View Optimization</em>), reducción del efecto de curva base en lectura e <em>Inset</em> optimizado según potencia y DIP.
+        </div>
+
+        <!-- Longitud de Progresión S / M / L -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-semibold text-slate-400">Longitud de Corredor</span>
+            <span id="corridor-desc" class="text-[11px] text-sky-400 font-medium">M · 16 mm (Equilibrado)</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 text-xs">
+            <button type="button" data-corridor="S" class="corridor-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition">
+              S (14 mm)
+            </button>
+            <button type="button" data-corridor="M" class="corridor-btn bg-sky-600 text-white font-semibold py-1.5 px-2 rounded-lg transition">
+              M (16 mm)
+            </button>
+            <button type="button" data-corridor="L" class="corridor-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition">
+              L (18 mm)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Configuración de Vista (Monocular vs VR) y DIP -->
+      <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Modo de Visión y DIP</span>
+          <span id="dip-val" class="text-xs font-mono text-sky-400 font-semibold">63 mm</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 text-xs mb-3">
+          <button type="button" data-view="mono" class="view-btn bg-sky-600 text-white font-semibold py-1.5 px-2 rounded-lg transition">
+            Monocular (iPad)
+          </button>
+          <button type="button" data-view="vr" class="view-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition">
+            VR Side-by-Side
+          </button>
+        </div>
+
+        <label class="block text-[11px] text-slate-400 mb-1">Distancia Interpupilar (DIP — optimiza Inset en Newton +)</label>
+        <input type="range" id="dip-slider" min="54" max="74" step="1" value="63" />
+      </div>
+
+      <!-- Receta Óptica (RX) por Ojo -->
+      <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-3.5 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Fórmula Óptica (RX)</span>
+          <button type="button" id="btn-copy-rx" class="text-[11px] text-sky-400 hover:text-sky-300 underline">
+            Copiar OD → OI
+          </button>
+        </div>
+
+        <!-- Tabs OD / OI -->
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+          <button type="button" data-eye="OD" class="eye-tab bg-sky-600 text-white text-xs font-bold py-1.5 rounded-lg transition">
+            Ojo Derecho (OD)
+          </button>
+          <button type="button" data-eye="OI" class="eye-tab text-slate-400 hover:text-white text-xs font-bold py-1.5 rounded-lg transition">
+            Ojo Izquierdo (OI)
+          </button>
+        </div>
+
+        <!-- Sliders RX -->
+        <div class="space-y-3">
+          <!-- Esfera -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300 font-medium">Esfera (SPH)</span>
+              <span id="sph-val" class="font-mono text-sky-400 font-bold">0.00 D</span>
             </div>
+            <input type="range" id="sph-slider" min="-6.00" max="6.00" step="0.25" value="0.00" />
+          </div>
 
-            <!-- Barra rápida de Fuente de Imagen y Plano de Enfoque -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-900/70 p-3 rounded-xl border border-slate-800">
-                <!-- Fuente Visual -->
-                <div>
-                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Escena
-                        / Fuente Visual</label>
-                    <div class="grid grid-cols-4 gap-1.5 text-xs">
-                        <button type="button" data-source="office"
-                            class="src-btn bg-sky-600 text-white font-medium py-1.5 px-2 rounded-lg transition">Oficina</button>
-                        <button type="button" data-source="reading"
-                            class="src-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition">Lectura</button>
-                        <button type="button" data-source="grid"
-                            class="src-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition">Amsler</button>
-                        <button type="button" data-source="camera" id="btn-camera"
-                            class="src-btn bg-slate-800 hover:bg-slate-700 text-emerald-300 font-medium py-1.5 px-2 rounded-lg transition">📷
-                            Cámara</button>
-                    </div>
-                    <div class="mt-2 flex items-center justify-between">
-                        <label class="text-[11px] text-sky-400 hover:text-sky-300 cursor-pointer underline">
-                            Subir foto propia
-                            <input type="file" id="upload-img" accept="image/*" class="hidden" />
-                        </label>
-                        <span id="camera-error" class="text-[11px] text-rose-400 hidden">Requiere HTTPS</span>
-                    </div>
-                </div>
-
-                <!-- Plano de Enfoque del Objeto -->
-                <div>
-                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Plano
-                        de Enfoque del Objeto</label>
-                    <div class="grid grid-cols-4 gap-1.5 text-xs">
-                        <button type="button" data-plane="auto"
-                            class="plane-btn bg-sky-600 text-white font-medium py-1.5 px-2 rounded-lg transition">Auto</button>
-                        <button type="button" data-plane="far"
-                            class="plane-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition">Lejos</button>
-                        <button type="button" data-plane="mid"
-                            class="plane-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition">Medio</button>
-                        <button type="button" data-plane="near"
-                            class="plane-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition">Cerca</button>
-                    </div>
-                    <p class="text-[10px] text-slate-400 mt-1.5 leading-tight">
-                        <strong>Auto:</strong> inclina el iPad/celular para simular el cambio de distancia. Fijos
-                        bloquean la distancia del objeto.
-                    </p>
-                </div>
+          <!-- Cilindro -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300 font-medium">Cilindro (CYL)</span>
+              <span id="cyl-val" class="font-mono text-sky-400 font-bold">0.00 D</span>
             </div>
-        </section>
+            <input type="range" id="cyl-slider" min="-4.00" max="0.00" step="0.25" value="0.00" />
+          </div>
 
-        <!-- Panel de Controles Clínicos y Diseño Netline -->
-        <aside id="controls-panel" class="w-full lg:w-[370px] flex flex-col gap-3">
-
-            <!-- Selección de Producto Netline (Newton vs Newton +) -->
-            <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-3.5">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Diseño Progresivo</span>
-                    <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">Netline Freeform</span>
-                </div>
-
-                <div class="grid grid-cols-3 gap-1.5 text-xs mb-3">
-                    <button type="button" data-design="newton"
-                        class="design-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-2 px-2 rounded-xl font-medium transition border border-transparent">
-                        Newton
-                    </button>
-                    <button type="button" data-design="newton_plus"
-                        class="design-btn bg-emerald-600/20 text-emerald-300 border border-emerald-500/60 py-2 px-2 rounded-xl font-semibold transition">
-                        Newton +
-                    </button>
-                    <button type="button" data-design="compare"
-                        class="design-btn bg-slate-800 hover:bg-slate-700 text-sky-300 py-2 px-2 rounded-xl font-medium transition border border-transparent">
-                        Comparar
-                    </button>
-                </div>
-
-                <!-- Ficha breve dinámica del diseño -->
-                <div id="design-info-box"
-                    class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-2.5 text-[11px] text-slate-300 mb-3 leading-relaxed">
-                    <strong class="text-emerald-400">Newton + (Progressiv Pro):</strong> Optimización de vista cercana
-                    (<em>Near View Optimization</em>), reducción del efecto de curva base en lectura e <em>Inset</em>
-                    optimizado según potencia y DIP.
-                </div>
-
-                <!-- Longitud de Progresión S / M / L -->
-                <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <span class="text-[11px] font-semibold text-slate-400">Longitud de Corredor</span>
-                        <span id="corridor-desc" class="text-[11px] text-sky-400 font-medium">M · 16 mm
-                            (Equilibrado)</span>
-                    </div>
-                    <div class="grid grid-cols-3 gap-1.5 text-xs">
-                        <button type="button" data-corridor="S"
-                            class="corridor-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition">
-                            S (14 mm)
-                        </button>
-                        <button type="button" data-corridor="M"
-                            class="corridor-btn bg-sky-600 text-white font-semibold py-1.5 px-2 rounded-lg transition">
-                            M (16 mm)
-                        </button>
-                        <button type="button" data-corridor="L"
-                            class="corridor-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition">
-                            L (18 mm)
-                        </button>
-                    </div>
-                </div>
+          <!-- Eje -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300 font-medium">Eje (AXIS)</span>
+              <span id="axis-val" class="font-mono text-sky-400 font-bold">180°</span>
             </div>
+            <input type="range" id="axis-slider" min="0" max="180" step="5" value="180" />
+          </div>
 
-            <!-- Configuración de Vista (Monocular vs VR) y DIP -->
-            <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-3.5">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Modo de Visión y DIP</span>
-                    <span id="dip-val" class="text-xs font-mono text-sky-400 font-semibold">63 mm</span>
-                </div>
-
-                <div class="grid grid-cols-2 gap-1.5 text-xs mb-3">
-                    <button type="button" data-view="mono"
-                        class="view-btn bg-sky-600 text-white font-semibold py-1.5 px-2 rounded-lg transition">
-                        Monocular (iPad)
-                    </button>
-                    <button type="button" data-view="vr"
-                        class="view-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition">
-                        VR Side-by-Side
-                    </button>
-                </div>
-
-                <label class="block text-[11px] text-slate-400 mb-1">Distancia Interpupilar (DIP — optimiza Inset en
-                    Newton +)</label>
-                <input type="range" id="dip-slider" min="54" max="74" step="1" value="63" />
+          <!-- Adición -->
+          <div class="pt-1 border-t border-slate-800">
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-emerald-300 font-semibold">Adición (ADD)</span>
+              <span id="add-val" class="font-mono text-emerald-400 font-bold">+2.00 D</span>
             </div>
+            <input type="range" id="add-slider" min="0.75" max="3.50" step="0.25" value="2.00" />
+          </div>
+        </div>
+      </div>
 
-            <!-- Receta Óptica (RX) por Ojo -->
-            <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-3.5 flex flex-col gap-3">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Fórmula Óptica (RX)</span>
-                    <button type="button" id="btn-copy-rx"
-                        class="text-[11px] text-sky-400 hover:text-sky-300 underline">
-                        Copiar OD → OI
-                    </button>
-                </div>
+    </aside>
+  </main>
 
-                <!-- Tabs OD / OI -->
-                <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
-                    <button type="button" data-eye="OD"
-                        class="eye-tab bg-sky-600 text-white text-xs font-bold py-1.5 rounded-lg transition">
-                        Ojo Derecho (OD)
-                    </button>
-                    <button type="button" data-eye="OI"
-                        class="eye-tab text-slate-400 hover:text-white text-xs font-bold py-1.5 rounded-lg transition">
-                        Ojo Izquierdo (OI)
-                    </button>
-                </div>
+  <script>
+    // ==========================================
+    // ESTADO GLOBAL DEL SIMULADOR
+    // ==========================================
+    const state = {
+      activeEye: 'OD',
+      design: 'newton_plus', // 'newton', 'newton_plus', 'compare'
+      corridor: 'M',         // 'S' (14mm), 'M' (16mm), 'L' (18mm)
+      viewMode: 'mono',      // 'mono', 'vr'
+      heatmap: false,
+      splitPos: 0.5,
+      dip: 63,
+      source: 'office',      // 'office', 'reading', 'grid', 'camera', 'custom'
+      focusPlaneMode: 'auto',// 'auto', 'far', 'mid', 'near'
+      objectFocusT: 0.0,     // 0.0 = Lejos, 0.5 = Intermedio, 1.0 = Cerca
+      rx: {
+        OD: { sph: 0.00, cyl: 0.00, axis: 180, add: 2.00 },
+        OI: { sph: 0.00, cyl: 0.00, axis: 180, add: 2.00 }
+      }
+    };
 
-                <!-- Sliders RX -->
-                <div class="space-y-3">
-                    <!-- Esfera -->
-                    <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span class="text-slate-300 font-medium">Esfera (SPH)</span>
-                            <span id="sph-val" class="font-mono text-sky-400 font-bold">0.00 D</span>
-                        </div>
-                        <input type="range" id="sph-slider" min="-6.00" max="6.00" step="0.25" value="0.00" />
-                    </div>
+    // ==========================================
+    // GENERADOR DE ESCENAS DE PRUEBA (CANVAS 2D)
+    // ==========================================
+    const sceneCanvas = document.createElement('canvas');
+    sceneCanvas.width = 1280;
+    sceneCanvas.height = 800;
+    const sCtx = sceneCanvas.getContext('2d');
 
-                    <!-- Cilindro -->
-                    <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span class="text-slate-300 font-medium">Cilindro (CYL)</span>
-                            <span id="cyl-val" class="font-mono text-sky-400 font-bold">0.00 D</span>
-                        </div>
-                        <input type="range" id="cyl-slider" min="-4.00" max="0.00" step="0.25" value="0.00" />
-                    </div>
+    const videoEl = document.createElement('video');
+    videoEl.setAttribute('playsinline', '');
+    videoEl.setAttribute('autoplay', '');
+    videoEl.muted = true;
+    let cameraStream = null;
+    let customImage = null;
 
-                    <!-- Eje -->
-                    <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span class="text-slate-300 font-medium">Eje (AXIS)</span>
-                            <span id="axis-val" class="font-mono text-sky-400 font-bold">180°</span>
-                        </div>
-                        <input type="range" id="axis-slider" min="0" max="180" step="5" value="180" />
-                    </div>
+    function renderTestScene() {
+      const w = sceneCanvas.width;
+      const h = sceneCanvas.height;
+      sCtx.clearRect(0, 0, w, h);
 
-                    <!-- Adición -->
-                    <div class="pt-1 border-t border-slate-800">
-                        <div class="flex justify-between text-xs mb-1">
-                            <span class="text-emerald-300 font-semibold">Adición (ADD)</span>
-                            <span id="add-val" class="font-mono text-emerald-400 font-bold">+2.00 D</span>
-                        </div>
-                        <input type="range" id="add-slider" min="0.75" max="3.50" step="0.25" value="2.00" />
-                    </div>
-                </div>
-            </div>
+      if (state.source === 'custom' && customImage) {
+        const scale = Math.max(w / customImage.width, h / customImage.height);
+        const nw = customImage.width * scale;
+        const nh = customImage.height * scale;
+        sCtx.drawImage(customImage, (w - nw) / 2, (h - nh) / 2, nw, nh);
+        return;
+      }
 
-        </aside>
-    </main>
-
-    <script>
-        // ==========================================
-        // ESTADO GLOBAL DEL SIMULADOR
-        // ==========================================
-        const state = {
-            activeEye: 'OD',
-            design: 'newton_plus', // 'newton', 'newton_plus', 'compare'
-            corridor: 'M',         // 'S' (14mm), 'M' (16mm), 'L' (18mm)
-            viewMode: 'mono',      // 'mono', 'vr'
-            heatmap: false,
-            splitPos: 0.5,
-            dip: 63,
-            source: 'office',      // 'office', 'reading', 'grid', 'camera', 'custom'
-            focusPlaneMode: 'auto',// 'auto', 'far', 'mid', 'near'
-            objectFocusT: 0.0,     // 0.0 = Lejos, 0.5 = Intermedio, 1.0 = Cerca
-            rx: {
-                OD: { sph: 0.00, cyl: 0.00, axis: 180, add: 2.00 },
-                OI: { sph: 0.00, cyl: 0.00, axis: 180, add: 2.00 }
-            }
-        };
-
-        // ==========================================
-        // GENERADOR DE ESCENAS DE PRUEBA (CANVAS 2D)
-        // ==========================================
-        const sceneCanvas = document.createElement('canvas');
-        sceneCanvas.width = 1280;
-        sceneCanvas.height = 800;
-        const sCtx = sceneCanvas.getContext('2d');
-
-        const videoEl = document.createElement('video');
-        videoEl.playsInline = true;
-        videoEl.muted = true;
-        let cameraStream = null;
-        let customImage = null;
-
-        function renderTestScene() {
-            const w = sceneCanvas.width;
-            const h = sceneCanvas.height;
-            sCtx.clearRect(0, 0, w, h);
-
-            if (state.source === 'custom' && customImage) {
-                const scale = Math.max(w / customImage.width, h / customImage.height);
-                const nw = customImage.width * scale;
-                const nh = customImage.height * scale;
-                sCtx.drawImage(customImage, (w - nw) / 2, (h - nh) / 2, nw, nh);
-                return;
-            }
-
-            if (state.source === 'grid') {
-                sCtx.fillStyle = '#f8fafc';
-                sCtx.fillRect(0, 0, w, h);
-                sCtx.strokeStyle = '#1e293b';
-                sCtx.lineWidth = 2;
-                const step = 40;
-                for (let x = 0; x <= w; x += step) {
-                    sCtx.beginPath(); sCtx.moveTo(x, 0); sCtx.lineTo(x, h); sCtx.stroke();
-                }
-                for (let y = 0; y <= h; y += step) {
-                    sCtx.beginPath(); sCtx.moveTo(0, y); sCtx.lineTo(w, y); sCtx.stroke();
-                }
-                // Marcadores de zonas
-                sCtx.fillStyle = '#0f172a';
-                sCtx.font = 'bold 26px sans-serif';
-                sCtx.textAlign = 'center';
-                sCtx.fillText('ZONA LEJOS (∞)', w / 2, 70);
-                sCtx.fillText('PASILLO INTERMEDIO (70 cm)', w / 2, h / 2 - 10);
-                sCtx.fillText('ZONA LECTURA (40 cm)', w / 2, h - 55);
-                return;
-            }
-
-            if (state.source === 'reading') {
-                sCtx.fillStyle = '#fdfbf7';
-                sCtx.fillRect(0, 0, w, h);
-                // Líneas tipo hoja de libro/periódico
-                sCtx.fillStyle = '#1e293b';
-                sCtx.font = 'bold 34px Georgia, serif';
-                sCtx.textAlign = 'left';
-                sCtx.fillText('Prueba de Lectura y Amplitud de Campo — Netline', 80, 75);
-
-                sCtx.strokeStyle = '#cbd5e1';
-                sCtx.lineWidth = 2;
-                sCtx.beginPath(); sCtx.moveTo(80, 95); sCtx.lineTo(w - 80, 95); sCtx.stroke();
-
-                const paragraphs = [
-                    'Un lente progresivo moderno permite enfocar de manera continua desde el horizonte hasta la lectura cercana sin saltos de imagen.',
-                    'Con Newton (Progressiv Start), la tecnología Freeform y el principio Retina Focus ofrecen una transición cómoda y natural.',
-                    'Con Newton + (Progressiv Pro), la optimización específica de visión cercana e Inset por DIP amplían el área útil de lectura,',
-                    'permitiendo leer líneas completas de texto de izquierda a derecha con menor movimiento lateral de cabeza y mínimo balanceo.'
-                ];
-                sCtx.font = '24px Georgia, serif';
-                let yPos = 145;
-                for (let block = 0; block < 3; block++) {
-                    paragraphs.forEach(line => {
-                        sCtx.fillStyle = block === 1 ? '#0f172a' : '#334155';
-                        sCtx.fillText(line, 80, yPos);
-                        yPos += 38;
-                    });
-                    yPos += 24;
-                }
-                return;
-            }
-
-            // Escena por defecto: 'office' (3 planos de profundidad simulados)
-            // 1. Fondo lejano (Ventana / paisaje urbano)
-            const skyGrad = sCtx.createLinearGradient(0, 0, 0, h * 0.45);
-            skyGrad.addColorStop(0, '#0284c7');
-            skyGrad.addColorStop(1, '#bae6fd');
-            sCtx.fillStyle = skyGrad;
-            sCtx.fillRect(0, 0, w, h * 0.45);
-
-            // Edificios lejanos y cartel
-            sCtx.fillStyle = '#334155';
-            sCtx.fillRect(100, 90, 140, 260);
-            sCtx.fillRect(280, 130, 180, 220);
-            sCtx.fillRect(880, 80, 160, 270);
-            sCtx.fillRect(1070, 140, 130, 210);
-
-            // Cartel lejano de agudeza visual
-            sCtx.fillStyle = '#ffffff';
-            sCtx.fillRect(w / 2 - 190, 65, 380, 110);
-            sCtx.strokeStyle = '#0f172a';
-            sCtx.lineWidth = 4;
-            sCtx.strokeRect(w / 2 - 190, 65, 380, 110);
-            sCtx.fillStyle = '#0f172a';
-            sCtx.font = 'bold 34px monospace';
-            sCtx.textAlign = 'center';
-            sCtx.fillText('E  F  P  T  O  Z', w / 2, 112);
-            sCtx.font = 'bold 20px sans-serif';
-            sCtx.fillStyle = '#0369a1';
-            sCtx.fillText('VISIÓN LEJANA · 6 METROS', w / 2, 152);
-
-            // 2. Plano intermedio (Escritorio + Monitor)
-            sCtx.fillStyle = '#1e293b';
-            sCtx.fillRect(0, h * 0.42, w, h * 0.58);
-
-            // Monitor central
-            sCtx.fillStyle = '#0f172a';
-            sCtx.fillRect(w / 2 - 270, h * 0.34, 540, 250);
-            sCtx.fillStyle = '#f8fafc';
-            sCtx.fillRect(w / 2 - 255, h * 0.355, 510, 215);
-
-            sCtx.fillStyle = '#0f172a';
-            sCtx.font = 'bold 22px sans-serif';
-            sCtx.fillText('MONITOR INTERMEDIO (70 cm)', w / 2, h * 0.41);
-            sCtx.font = '17px monospace';
-            sCtx.fillStyle = '#334155';
-            sCtx.fillText('Pasillo Progresivo · Corredor S / M / L', w / 2, h * 0.46);
-            sCtx.fillText('Newton vs Newton + (Campo Intermedio)', w / 2, h * 0.50);
-            sCtx.fillText('1234567890   ABCDEFGHIJKLMN   OPQRST', w / 2, h * 0.55);
-
-            // 3. Plano cercano (Documento / Tablet en primer plano inferior)
-            sCtx.fillStyle = '#e2e8f0';
-            sCtx.fillRect(0, h * 0.68, w, h * 0.32);
-            sCtx.fillStyle = '#ffffff';
-            sCtx.shadowColor = 'rgba(0,0,0,0.35)';
-            sCtx.shadowBlur = 18;
-            sCtx.fillRect(w / 2 - 330, h * 0.70, 660, 215);
-            sCtx.shadowBlur = 0;
-
-            sCtx.fillStyle = '#0f172a';
-            sCtx.font = 'bold 22px Georgia, serif';
-            sCtx.fillText('LECTURA CERCANA (40 cm) — ZONA DE ADICIÓN', w / 2, h * 0.755);
-            sCtx.font = '18px Georgia, serif';
-            sCtx.fillStyle = '#1e293b';
-            sCtx.fillText('Evalúa aquí la nitidez horizontal sin mover la cabeza.', w / 2, h * 0.805);
-            sCtx.fillText('Newton + amplía la zona de lectura y optimiza el Inset.', w / 2, h * 0.85);
-            sCtx.font = 'bold 16px monospace';
-            sCtx.fillStyle = '#059669';
-            sCtx.fillText('Texto fino: 0.50M · Agudeza cercana binocular', w / 2, h * 0.90);
+      if (state.source === 'grid') {
+        sCtx.fillStyle = '#f8fafc';
+        sCtx.fillRect(0, 0, w, h);
+        sCtx.strokeStyle = '#1e293b';
+        sCtx.lineWidth = 2;
+        const step = 40;
+        for (let x = 0; x <= w; x += step) {
+          sCtx.beginPath(); sCtx.moveTo(x, 0); sCtx.lineTo(x, h); sCtx.stroke();
         }
+        for (let y = 0; y <= h; y += step) {
+          sCtx.beginPath(); sCtx.moveTo(0, y); sCtx.lineTo(w, y); sCtx.stroke();
+        }
+        sCtx.fillStyle = '#0f172a';
+        sCtx.font = 'bold 26px sans-serif';
+        sCtx.textAlign = 'center';
+        sCtx.fillText('ZONA LEJOS (∞)', w / 2, 70);
+        sCtx.fillText('PASILLO INTERMEDIO (70 cm)', w / 2, h / 2 - 10);
+        sCtx.fillText('ZONA LECTURA (40 cm)', w / 2, h - 55);
+        return;
+      }
 
-        renderTestScene();
+      if (state.source === 'reading') {
+        sCtx.fillStyle = '#fdfbf7';
+        sCtx.fillRect(0, 0, w, h);
+        sCtx.fillStyle = '#1e293b';
+        sCtx.font = 'bold 34px Georgia, serif';
+        sCtx.textAlign = 'left';
+        sCtx.fillText('Prueba de Lectura y Amplitud de Campo — Netline', 80, 75);
 
-        // ==========================================
-        // MOTOR WEBGL & SHADERS ÓPTICOS NETLINE
-        // ==========================================
-        const canvas = document.getElementById('gl-canvas');
-        const gl = canvas.getContext('webgl', { preserveDrawingBuffer: false });
+        sCtx.strokeStyle = '#cbd5e1';
+        sCtx.lineWidth = 2;
+        sCtx.beginPath(); sCtx.moveTo(80, 95); sCtx.lineTo(w - 80, 95); sCtx.stroke();
 
-        const vsSource = `
+        const paragraphs = [
+          'Un lente progresivo moderno permite enfocar de manera continua desde el horizonte hasta la lectura cercana sin saltos de imagen.',
+          'Con Newton (Progressiv Start), la tecnología Freeform y el principio Retina Focus ofrecen una transición cómoda y natural.',
+          'Con Newton + (Progressiv Pro), la optimización específica de visión cercana e Inset por DIP amplían el área útil de lectura,',
+          'permitiendo leer líneas completas de texto de izquierda a derecha con menor movimiento lateral de cabeza y mínimo balanceo.'
+        ];
+        sCtx.font = '24px Georgia, serif';
+        let yPos = 145;
+        for (let block = 0; block < 3; block++) {
+          paragraphs.forEach(line => {
+            sCtx.fillStyle = block === 1 ? '#0f172a' : '#334155';
+            sCtx.fillText(line, 80, yPos);
+            yPos += 38;
+          });
+          yPos += 24;
+        }
+        return;
+      }
+
+      // Escena por defecto: 'office'
+      const skyGrad = sCtx.createLinearGradient(0, 0, 0, h * 0.45);
+      skyGrad.addColorStop(0, '#0284c7');
+      skyGrad.addColorStop(1, '#bae6fd');
+      sCtx.fillStyle = skyGrad;
+      sCtx.fillRect(0, 0, w, h * 0.45);
+
+      sCtx.fillStyle = '#334155';
+      sCtx.fillRect(100, 90, 140, 260);
+      sCtx.fillRect(280, 130, 180, 220);
+      sCtx.fillRect(880, 80, 160, 270);
+      sCtx.fillRect(1070, 140, 130, 210);
+
+      sCtx.fillStyle = '#ffffff';
+      sCtx.fillRect(w / 2 - 190, 65, 380, 110);
+      sCtx.strokeStyle = '#0f172a';
+      sCtx.lineWidth = 4;
+      sCtx.strokeRect(w / 2 - 190, 65, 380, 110);
+      sCtx.fillStyle = '#0f172a';
+      sCtx.font = 'bold 34px monospace';
+      sCtx.textAlign = 'center';
+      sCtx.fillText('E  F  P  T  O  Z', w / 2, 112);
+      sCtx.font = 'bold 20px sans-serif';
+      sCtx.fillStyle = '#0369a1';
+      sCtx.fillText('VISIÓN LEJANA · 6 METROS', w / 2, 152);
+
+      sCtx.fillStyle = '#1e293b';
+      sCtx.fillRect(0, h * 0.42, w, h * 0.58);
+
+      sCtx.fillStyle = '#0f172a';
+      sCtx.fillRect(w / 2 - 270, h * 0.34, 540, 250);
+      sCtx.fillStyle = '#f8fafc';
+      sCtx.fillRect(w / 2 - 255, h * 0.355, 510, 215);
+
+      sCtx.fillStyle = '#0f172a';
+      sCtx.font = 'bold 22px sans-serif';
+      sCtx.fillText('MONITOR INTERMEDIO (70 cm)', w / 2, h * 0.41);
+      sCtx.font = '17px monospace';
+      sCtx.fillStyle = '#334155';
+      sCtx.fillText('Pasillo Progresivo · Corredor S / M / L', w / 2, h * 0.46);
+      sCtx.fillText('Newton vs Newton + (Campo Intermedio)', w / 2, h * 0.50);
+      sCtx.fillText('1234567890   ABCDEFGHIJKLMN   OPQRST', w / 2, h * 0.55);
+
+      sCtx.fillStyle = '#e2e8f0';
+      sCtx.fillRect(0, h * 0.68, w, h * 0.32);
+      sCtx.fillStyle = '#ffffff';
+      sCtx.shadowColor = 'rgba(0,0,0,0.35)';
+      sCtx.shadowBlur = 18;
+      sCtx.fillRect(w / 2 - 330, h * 0.70, 660, 215);
+      sCtx.shadowBlur = 0;
+
+      sCtx.fillStyle = '#0f172a';
+      sCtx.font = 'bold 22px Georgia, serif';
+      sCtx.fillText('LECTURA CERCANA (40 cm) — ZONA DE ADICIÓN', w / 2, h * 0.755);
+      sCtx.font = '18px Georgia, serif';
+      sCtx.fillStyle = '#1e293b';
+      sCtx.fillText('Evalúa aquí la nitidez horizontal sin mover la cabeza.', w / 2, h * 0.805);
+      sCtx.fillText('Newton + amplía la zona de lectura y optimiza el Inset.', w / 2, h * 0.85);
+      sCtx.font = 'bold 16px monospace';
+      sCtx.fillStyle = '#059669';
+      sCtx.fillText('Texto fino: 0.50M · Agudeza cercana binocular', w / 2, h * 0.90);
+    }
+
+    renderTestScene();
+
+    // ==========================================
+    // MOTOR WEBGL & SHADERS ÓPTICOS NETLINE
+    // ==========================================
+    const canvas = document.getElementById('gl-canvas');
+    const gl = canvas.getContext('webgl', { preserveDrawingBuffer: false });
+
+    const vsSource = `
       attribute vec2 a_position;
       attribute vec2 a_texCoord;
       varying vec2 v_texCoord;
@@ -541,101 +472,73 @@
       }
     `;
 
-        // Fragment Shader calibrado para Newton (Start) y Newton + (Pro) + Corredores S/M/L
-        const fsSource = `
+    const fsSource = `
       precision mediump float;
       varying vec2 v_texCoord;
       uniform sampler2D u_image;
       uniform vec2 u_resolution;
 
-      // Modo de vista: 0 = Monocular, 1 = VR Side-by-Side
       uniform int u_viewMode;
-      // Diseño: 0 = Newton (Start), 1 = Newton + (Pro), 2 = Comparar
       uniform int u_design;
-      // Corredor: 0 = S (14mm), 1 = M (16mm), 2 = L (18mm)
       uniform int u_corridor;
       uniform float u_splitPos;
       uniform int u_heatmap;
       uniform float u_dip;
-      uniform float u_objectFocusT; // 0 = Lejos, 0.5 = Medio, 1 = Cerca
+      uniform float u_objectFocusT;
+      uniform int u_activeEyeFlag;
 
-      // RX Ojo Derecho (OD) y Ojo Izquierdo (OI)
-      uniform vec4 u_rxOD; // x: sph, y: cyl, z: axis(rad), w: add
+      uniform vec4 u_rxOD;
       uniform vec4 u_rxOI;
 
-      // Función de evaluación óptica del lente progresivo Netline
-      // Devuelve vec4(blurMagnitude, peripheralAstigmatism, swimDistortion, effectiveAddPower)
       vec4 evaluateNetlineLens(vec2 uv, float eyeSign, vec4 rx, int designType) {
-        // Coordenadas centradas (-0.5 a +0.5), y = 0 arriba (lejos), y = 1 abajo (cerca)
         float y = uv.y;
 
-        // Parámetros según longitud de progresión (S=14mm, M=16mm, L=18mm)
         float yStart = 0.34;
         float yNear  = 0.72;
         float corridorWidthScale = 1.0;
         float periphAstigScale = 1.0;
 
         if (u_corridor == 0) {
-          // S (14mm): lectura sube más arriba, pasillo más estrecho, mayor astigmatismo lateral
           yStart = 0.30;
           yNear  = 0.60;
           corridorWidthScale = 0.82;
           periphAstigScale   = 1.24;
         } else if (u_corridor == 2) {
-          // L (18mm): lectura más abajo, transición muy suave y bajo efecto natación
           yStart = 0.36;
           yNear  = 0.82;
           corridorWidthScale = 1.15;
           periphAstigScale   = 0.80;
         }
 
-        // Perfil de progresión de adición (curva sigmoide suave de lejos a cerca)
         float progT = smoothstep(yStart, yNear, y);
 
-        // Cálculo de Inset (convergencia nasal)
-        // eyeSign: -1.0 para OD (converge hacia la izquierda / nariz), +1.0 para OI (converge hacia la derecha)
         float baseInset = 0.045;
         if (designType == 1) {
-          // Newton +: Inset optimizado por Potencia + Adición + DIP real
           float dipFactor = (63.0 - u_dip) * 0.0022;
           float rxFactor  = clamp(rx.x * 0.003, -0.015, 0.015);
           baseInset = clamp(0.048 + dipFactor + rxFactor, 0.02, 0.08);
         }
         float centerX = 0.5 + eyeSign * baseInset * progT;
 
-        // Geometría en reloj de arena del corredor limpio (en unidades normalizadas)
-        // Arriba (lejos): ancho; Centro (intermedio): cintura; Abajo (cerca): zona lectura
         float farWidth  = (designType == 1) ? 0.38 : 0.33;
         float midWidth  = ((designType == 1) ? 0.145 : 0.105) * corridorWidthScale;
         float nearWidth = ((designType == 1) ? 0.255 : 0.185) * corridorWidthScale;
 
-        // Interpolación del ancho del corredor limpio según altura y
         float upperBlend = smoothstep(0.15, (yStart + yNear) * 0.5, y);
         float lowerBlend = smoothstep((yStart + yNear) * 0.5, yNear + 0.08, y);
         float halfCleanWidth = mix(farWidth, midWidth, upperBlend);
         halfCleanWidth = mix(halfCleanWidth, nearWidth, lowerBlend);
 
         float dx = abs(uv.x - centerX);
-
-        // Factor de salida del pasillo limpio hacia las zonas laterales de aberración
         float outsideRatio = smoothstep(halfCleanWidth * 0.65, halfCleanWidth * 1.85, dx);
 
-        // Los lóbulos de astigmatismo periférico son más intensos en la mitad inferior y proporcionales al ADD
         float verticalLobby = smoothstep(0.22, 0.68, y);
-        float addFactor = rx.w / 2.0; // Normalizado a ADD +2.00D
+        float addFactor = rx.w / 2.0;
         float designAstigReduction = (designType == 1) ? 0.68 : 1.0;
 
         float periphAstig = outsideRatio * verticalLobby * addFactor * periphAstigScale * designAstigReduction;
-
-        // Error de desenfoque por diferencia entre la potencia en ese punto del lente (progT)
-        // y la distancia del objeto mirado (u_objectFocusT)
         float focusMismatch = abs(progT - u_objectFocusT) * rx.w * 0.55;
-
-        // En zona superior pura (lejos), si miramos lejos, focusMismatch es 0
-        // Desenfoque total = desajuste de distancia + aberración periférica
         float totalBlur = focusMismatch + periphAstig * 1.45;
-
-        // Distorsión geométrica ("efecto natación" / curvatura de líneas en bordes)
         float swim = periphAstig * ((designType == 1) ? 0.011 : 0.022);
 
         return vec4(totalBlur, periphAstig, swim, progT);
@@ -644,12 +547,11 @@
       void main() {
         vec2 uv = v_texCoord;
         vec2 lensUV = uv;
-        float eyeSign = -1.0; // OD por defecto
+        float eyeSign = -1.0;
         vec4 activeRX = u_rxOD;
         int activeDesign = u_design;
 
         if (u_viewMode == 1) {
-          // Modo VR Side-by-Side: Mitad izquierda = OI (+1.0), Mitad derecha = OD (-1.0)
           if (uv.x < 0.5) {
             lensUV.x = uv.x * 2.0;
             eyeSign = 1.0;
@@ -661,8 +563,7 @@
           }
           if (activeDesign == 2) activeDesign = 1;
         } else {
-          // Modo Monocular
-          eyeSign = (u_rxOD.w > 0.0 && u_activeEyeFlag == 1) ? 1.0 : -1.0;
+          eyeSign = (u_activeEyeFlag == 1) ? 1.0 : -1.0;
           if (u_design == 2) {
             activeDesign = (uv.x < u_splitPos) ? 0 : 1;
           }
@@ -673,14 +574,12 @@
         float periphAstig = opt.y;
         float swim = opt.z;
 
-        // Aplicar deformación espacial ("efecto natación" en zonas laterales)
         vec2 sampleUV = lensUV;
         float sideDir = sign(lensUV.x - 0.5);
         sampleUV.x -= sideDir * swim * sin(lensUV.y * 3.14159);
         sampleUV.y += swim * 0.65 * (lensUV.x - 0.5) * (lensUV.x - 0.5) * 4.0;
         sampleUV = clamp(sampleUV, 0.002, 0.998);
 
-        // Muestreo multi-tap con componente direccional (Cilindro + Eje + Astigmatismo residual)
         vec2 texel = 1.0 / u_resolution;
         float baseRadius = blurAmt * 9.5;
         float cylMag = abs(activeRX.y) * 1.4 + periphAstig * 5.0;
@@ -703,7 +602,6 @@
         }
         col /= totalW;
 
-        // Superposición de Mapa Óptico de Aberraciones (Isocilindro)
         if (u_heatmap == 1) {
           float heat = clamp(periphAstig * 1.25, 0.0, 1.0);
           vec3 cleanCol = vec3(0.1, 0.65, 0.95);
@@ -715,7 +613,6 @@
           col.rgb = mix(col.rgb, heatColor, alpha);
         }
 
-        // Línea divisoria sutil en VR
         if (u_viewMode == 1 && abs(uv.x - 0.5) < 0.002) {
           col.rgb = vec3(0.05, 0.05, 0.08);
         }
@@ -724,410 +621,399 @@
       }
     `;
 
-        // Ajuste menor: añadir uniform u_activeEyeFlag al fragment shader
-        const finalFsSource = fsSource.replace(
-            'uniform float u_objectFocusT;',
-            'uniform float u_objectFocusT;
-      uniform int u_activeEyeFlag; '
-    );
+    function createShader(gl, type, source) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, source);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        console.error(gl.getShaderInfoLog(s));
+        return null;
+      }
+      return s;
+    }
 
-        function createShader(gl, type, source) {
-            const s = gl.createShader(type);
-            gl.shaderSource(s, source);
-            gl.compileShader(s);
-            if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-                console.error(gl.getShaderInfoLog(s));
-                return null;
-            }
-            return s;
-        }
+    const program = gl.createProgram();
+    gl.attachShader(program, createShader(gl, gl.VERTEX_SHADER, vsSource));
+    gl.attachShader(program, createShader(gl, gl.FRAGMENT_SHADER, fsSource));
+    gl.linkProgram(program);
+    gl.useProgram(program);
 
-        const program = gl.createProgram();
-        gl.attachShader(program, createShader(gl, gl.VERTEX_SHADER, vsSource));
-        gl.attachShader(program, createShader(gl, gl.FRAGMENT_SHADER, finalFsSource));
-        gl.linkProgram(program);
-        gl.useProgram(program);
+    const posBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+      -1, -1,  1, -1, -1,  1,
+      -1,  1,  1, -1,  1,  1
+    ]), gl.STATIC_DRAW);
+    const posLoc = gl.getAttribLocation(program, 'a_position');
+    gl.enableVertexAttribArray(posLoc);
+    gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 
-        const posBuf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
-            -1, -1, 1, -1, -1, 1,
-            -1, 1, 1, -1, 1, 1
-        ]), gl.STATIC_DRAW);
-        const posLoc = gl.getAttribLocation(program, 'a_position');
-        gl.enableVertexAttribArray(posLoc);
-        gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+    const texBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, texBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+      0, 1,  1, 1,  0, 0,
+      0, 0,  1, 1,  1, 0
+    ]), gl.STATIC_DRAW);
+    const texLoc = gl.getAttribLocation(program, 'a_texCoord');
+    gl.enableVertexAttribArray(texLoc);
+    gl.vertexAttribPointer(texLoc, 2, gl.FLOAT, false, 0, 0);
 
-        const texBuf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, texBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
-            0, 1, 1, 1, 0, 0,
-            0, 0, 1, 1, 1, 0
-        ]), gl.STATIC_DRAW);
-        const texLoc = gl.getAttribLocation(program, 'a_texCoord');
-        gl.enableVertexAttribArray(texLoc);
-        gl.vertexAttribPointer(texLoc, 2, gl.FLOAT, false, 0, 0);
+    const texture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 
-        const texture = gl.createTexture();
-        gl.bindTexture(gl.TEXTURE_2D, texture);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    const uLoc = {
+      res: gl.getUniformLocation(program, 'u_resolution'),
+      viewMode: gl.getUniformLocation(program, 'u_viewMode'),
+      design: gl.getUniformLocation(program, 'u_design'),
+      corridor: gl.getUniformLocation(program, 'u_corridor'),
+      splitPos: gl.getUniformLocation(program, 'u_splitPos'),
+      heatmap: gl.getUniformLocation(program, 'u_heatmap'),
+      dip: gl.getUniformLocation(program, 'u_dip'),
+      objectFocusT: gl.getUniformLocation(program, 'u_objectFocusT'),
+      activeEyeFlag: gl.getUniformLocation(program, 'u_activeEyeFlag'),
+      rxOD: gl.getUniformLocation(program, 'u_rxOD'),
+      rxOI: gl.getUniformLocation(program, 'u_rxOI')
+    };
 
-        // Uniform locations
-        const uLoc = {
-            res: gl.getUniformLocation(program, 'u_resolution'),
-            viewMode: gl.getUniformLocation(program, 'u_viewMode'),
-            design: gl.getUniformLocation(program, 'u_design'),
-            corridor: gl.getUniformLocation(program, 'u_corridor'),
-            splitPos: gl.getUniformLocation(program, 'u_splitPos'),
-            heatmap: gl.getUniformLocation(program, 'u_heatmap'),
-            dip: gl.getUniformLocation(program, 'u_dip'),
-            objectFocusT: gl.getUniformLocation(program, 'u_objectFocusT'),
-            activeEyeFlag: gl.getUniformLocation(program, 'u_activeEyeFlag'),
-            rxOD: gl.getUniformLocation(program, 'u_rxOD'),
-            rxOI: gl.getUniformLocation(program, 'u_rxOI')
-        };
+    // ==========================================
+    // BUCLE DE RENDERIZADO Y GIROSCOPIO
+    // ==========================================
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+    }
 
-        // ==========================================
-        // BUCLE DE RENDERIZADO Y GIROSCOPIO
-        // ==========================================
-        function resizeCanvas() {
-            const rect = canvas.getBoundingClientRect();
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
-                canvas.width = Math.floor(rect.width * dpr);
-                canvas.height = Math.floor(rect.height * dpr);
-                gl.viewport(0, 0, canvas.width, canvas.height);
-            }
-        }
+    function renderLoop() {
+      resizeCanvas();
 
-        function renderLoop() {
-            resizeCanvas();
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      if (state.source === 'camera' && videoEl.readyState >= 2) {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, videoEl);
+      } else {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sceneCanvas);
+      }
 
-            gl.bindTexture(gl.TEXTURE_2D, texture);
-            if (state.source === 'camera' && videoEl.readyState >= 2) {
-                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, videoEl);
-            } else {
-                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sceneCanvas);
-            }
+      const designMap = { newton: 0, newton_plus: 1, compare: 2 };
+      const corridorMap = { S: 0, M: 1, L: 2 };
 
-            const designMap = { newton: 0, newton_plus: 1, compare: 2 };
-            const corridorMap = { S: 0, M: 1, L: 2 };
+      const monoRX = state.rx[state.activeEye];
+      const od = state.viewMode === 'vr' ? state.rx.OD : monoRX;
+      const oi = state.rx.OI;
 
-            // En modo monocular, el ojo seleccionado se pasa en u_rxOD para simplificar el shader
-            const monoRX = state.rx[state.activeEye];
-            const od = state.viewMode === 'vr' ? state.rx.OD : monoRX;
-            const oi = state.rx.OI;
+      gl.uniform2f(uLoc.res, canvas.width, canvas.height);
+      gl.uniform1i(uLoc.viewMode, state.viewMode === 'vr' ? 1 : 0);
+      gl.uniform1i(uLoc.design, designMap[state.design]);
+      gl.uniform1i(uLoc.corridor, corridorMap[state.corridor]);
+      gl.uniform1f(uLoc.splitPos, state.splitPos);
+      gl.uniform1i(uLoc.heatmap, state.heatmap ? 1 : 0);
+      gl.uniform1f(uLoc.dip, state.dip);
+      gl.uniform1f(uLoc.objectFocusT, state.objectFocusT);
+      gl.uniform1i(uLoc.activeEyeFlag, state.activeEye === 'OI' ? 1 : 0);
 
-            gl.uniform2f(uLoc.res, canvas.width, canvas.height);
-            gl.uniform1i(uLoc.viewMode, state.viewMode === 'vr' ? 1 : 0);
-            gl.uniform1i(uLoc.design, designMap[state.design]);
-            gl.uniform1i(uLoc.corridor, corridorMap[state.corridor]);
-            gl.uniform1f(uLoc.splitPos, state.splitPos);
-            gl.uniform1i(uLoc.heatmap, state.heatmap ? 1 : 0);
-            gl.uniform1f(uLoc.dip, state.dip);
-            gl.uniform1f(uLoc.objectFocusT, state.objectFocusT);
-            gl.uniform1i(uLoc.activeEyeFlag, state.activeEye === 'OI' ? 1 : 0);
+      gl.uniform4f(uLoc.rxOD, od.sph, od.cyl, (od.axis * Math.PI) / 180, od.add);
+      gl.uniform4f(uLoc.rxOI, oi.sph, oi.cyl, (oi.axis * Math.PI) / 180, oi.add);
 
-            gl.uniform4f(uLoc.rxOD, od.sph, od.cyl, (od.axis * Math.PI) / 180, od.add);
-            gl.uniform4f(uLoc.rxOI, oi.sph, oi.cyl, (oi.axis * Math.PI) / 180, oi.add);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      requestAnimationFrame(renderLoop);
+    }
 
-            gl.drawArrays(gl.TRIANGLES, 0, 6);
-            requestAnimationFrame(renderLoop);
-        }
+    requestAnimationFrame(renderLoop);
 
-        requestAnimationFrame(renderLoop);
+    // ==========================================
+    // CONTROL DE SENSORES / GIROSCOPIO
+    // ==========================================
+    function handleOrientation(event) {
+      if (state.focusPlaneMode !== 'auto') return;
+      if (event.beta !== null) {
+        const beta = Math.max(25, Math.min(88, event.beta));
+        const t = 1.0 - (beta - 25) / (88 - 25);
+        state.objectFocusT = Math.max(0, Math.min(1, t));
+      }
+    }
 
-        // ==========================================
-        // CONTROL DE SENSORES / GIROSCOPIO (iOS + Android)
-        // ==========================================
-        function handleOrientation(event) {
-            if (state.focusPlaneMode !== 'auto') return;
-            // beta: inclinación adelante/atrás (-180 a 180). 90° = vertical (lejos), 35° = inclinado lectura (cerca)
-            if (event.beta !== null) {
-                const beta = Math.max(25, Math.min(88, event.beta));
-                const t = 1.0 - (beta - 25) / (88 - 25);
-                state.objectFocusT = Math.max(0, Math.min(1, t));
-            }
-        }
+    async function requestGyroPermission() {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        try {
+          const perm = await DeviceOrientationEvent.requestPermission();
+          if (perm === 'granted') {
+            window.addEventListener('deviceorientation', handleOrientation);
+          }
+        } catch (e) { console.warn('Permiso de giroscopio no concedido:', e); }
+      } else {
+        window.addEventListener('deviceorientation', handleOrientation);
+      }
+    }
 
-        async function requestGyroPermission() {
-            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-                try {
-                    const perm = await DeviceOrientationEvent.requestPermission();
-                    if (perm === 'granted') {
-                        window.addEventListener('deviceorientation', handleOrientation);
-                    }
-                } catch (e) { console.warn('Permiso de giroscopio no concedido:', e); }
-            } else {
-                window.addEventListener('deviceorientation', handleOrientation);
-            }
-        }
+    // ==========================================
+    // INTERACTIVIDAD DE LA INTERFAZ (UI)
+    // ==========================================
+    function updateStatusPill() {
+      const designLabel = state.design === 'newton' ? 'Newton' : (state.design === 'newton_plus' ? 'Newton +' : 'Comparativa Newton vs Newton +');
+      const eyeLabel = state.viewMode === 'vr' ? 'Binocular VR (OI | OD)' : `Monocular (${state.activeEye})`;
+      document.getElementById('status-pill').textContent = `${eyeLabel} · ${designLabel} (${state.corridor})`;
+    }
 
-        // ==========================================
-        // INTERACTIVIDAD DE LA INTERFAZ (UI)
-        // ==========================================
-        function updateStatusPill() {
-            const designLabel = state.design === 'newton' ? 'Newton' : (state.design === 'newton_plus' ? 'Newton +' : 'Comparativa Newton vs Newton +');
-            const eyeLabel = state.viewMode === 'vr' ? 'Binocular VR (OI | OD)' : `Monocular (${state.activeEye})`;
-            document.getElementById('status-pill').textContent = `${eyeLabel} · ${designLabel} (${state.corridor})`;
-        }
+    const designDescriptions = {
+      newton: '<strong class="text-sky-400">Newton (Progressiv Start):</strong> Diseño Freeform con principio <em>Retina Focus</em> e <em>Inset Variable</em> según graduación. Excelente confort visual de entrada.',
+      newton_plus: '<strong class="text-emerald-400">Newton + (Progressiv Pro):</strong> Optimización de vista cercana (<em>Near View Optimization</em>), reducción de efecto curva base en lectura e <em>Inset</em> optimizado por potencia y DIP.',
+      compare: '<strong class="text-amber-300">Modo Comparación:</strong> Arrastra la barra central sobre la imagen. Izquierda: <strong>Newton</strong> | Derecha: <strong>Newton +</strong>.'
+    };
 
-        // Selector de Diseño (Newton / Newton + / Comparar)
-        const designDescriptions = {
-            newton: '<strong class="text-sky-400">Newton (Progressiv Start):</strong> Diseño Freeform con principio <em>Retina Focus</em> e <em>Inset Variable</em> según graduación. Excelente confort visual de entrada.',
-            newton_plus: '<strong class="text-emerald-400">Newton + (Progressiv Pro):</strong> Optimización de vista cercana (<em>Near View Optimization</em>), reducción de efecto curva base en lectura e <em>Inset</em> optimizado por potencia y DIP.',
-            compare: '<strong class="text-amber-300">Modo Comparación:</strong> Arrastra la barra central sobre la imagen. Izquierda: <strong>Newton</strong> | Derecha: <strong>Newton +</strong>.'
-        };
-
-        document.querySelectorAll('.design-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.design = btn.dataset.design;
-                document.querySelectorAll('.design-btn').forEach(b => {
-                    b.className = 'design-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-2 px-2 rounded-xl font-medium transition border border-transparent';
-                });
-                if (state.design === 'newton_plus') {
-                    btn.className = 'design-btn bg-emerald-600/20 text-emerald-300 border border-emerald-500/60 py-2 px-2 rounded-xl font-semibold transition';
-                } else {
-                    btn.className = 'design-btn bg-sky-600 text-white py-2 px-2 rounded-xl font-semibold transition border border-sky-400';
-                }
-                document.getElementById('design-info-box').innerHTML = designDescriptions[state.design];
-                const sliderHandle = document.getElementById('split-slider-handle');
-                if (state.design === 'compare' && state.viewMode === 'mono') {
-                    sliderHandle.classList.remove('hidden');
-                } else {
-                    sliderHandle.classList.add('hidden');
-                }
-                updateStatusPill();
-            });
+    document.querySelectorAll('.design-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.design = btn.dataset.design;
+        document.querySelectorAll('.design-btn').forEach(b => {
+          b.className = 'design-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-2 px-2 rounded-xl font-medium transition border border-transparent';
         });
-
-        // Arrastre de barra comparadora
+        if (state.design === 'newton_plus') {
+          btn.className = 'design-btn bg-emerald-600/20 text-emerald-300 border border-emerald-500/60 py-2 px-2 rounded-xl font-semibold transition';
+        } else {
+          btn.className = 'design-btn bg-sky-600 text-white py-2 px-2 rounded-xl font-semibold transition border border-sky-400';
+        }
+        document.getElementById('design-info-box').innerHTML = designDescriptions[state.design];
         const sliderHandle = document.getElementById('split-slider-handle');
-        const viewportWrapper = document.getElementById('viewport-wrapper');
-        let isDraggingSplit = false;
-
-        function updateSplitFromClientX(clientX) {
-            const rect = viewportWrapper.getBoundingClientRect();
-            const relX = Math.max(0.05, Math.min(0.95, (clientX - rect.left) / rect.width));
-            state.splitPos = relX;
-            sliderHandle.style.left = `${relX * 100}%`;
+        if (state.design === 'compare' && state.viewMode === 'mono') {
+          sliderHandle.classList.remove('hidden');
+        } else {
+          sliderHandle.classList.add('hidden');
         }
+        updateStatusPill();
+      });
+    });
 
-        sliderHandle.addEventListener('pointerdown', (e) => { isDraggingSplit = true; sliderHandle.setPointerCapture(e.pointerId); });
-        sliderHandle.addEventListener('pointermove', (e) => { if (isDraggingSplit) updateSplitFromClientX(e.clientX); });
-        sliderHandle.addEventListener('pointerup', () => { isDraggingSplit = false; });
+    const sliderHandle = document.getElementById('split-slider-handle');
+    const viewportWrapper = document.getElementById('viewport-wrapper');
+    let isDraggingSplit = false;
 
-        // Selector de Corredor S / M / L
-        const corridorLabels = {
-            S: 'S · 14 mm (Bajada mirada ~8° · Monturas bajas)',
-            M: 'M · 16 mm (Equilibrado · Uso general)',
-            L: 'L · 18 mm (Transición suave · Mínimo balanceo)'
-        };
-        document.querySelectorAll('.corridor-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.corridor = btn.dataset.corridor;
-                document.querySelectorAll('.corridor-btn').forEach(b => {
-                    b.className = 'corridor-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition';
-                });
-                btn.className = 'corridor-btn bg-sky-600 text-white font-semibold py-1.5 px-2 rounded-lg transition';
-                document.getElementById('corridor-desc').textContent = corridorLabels[state.corridor];
-                updateStatusPill();
-            });
+    function updateSplitFromClientX(clientX) {
+      const rect = viewportWrapper.getBoundingClientRect();
+      const relX = Math.max(0.05, Math.min(0.95, (clientX - rect.left) / rect.width));
+      state.splitPos = relX;
+      sliderHandle.style.left = `${relX * 100}%`;
+    }
+
+    sliderHandle.addEventListener('pointerdown', (e) => { isDraggingSplit = true; sliderHandle.setPointerCapture(e.pointerId); });
+    sliderHandle.addEventListener('pointermove', (e) => { if (isDraggingSplit) updateSplitFromClientX(e.clientX); });
+    sliderHandle.addEventListener('pointerup', () => { isDraggingSplit = false; });
+
+    const corridorLabels = {
+      S: 'S · 14 mm (Bajada mirada ~8° · Monturas bajas)',
+      M: 'M · 16 mm (Equilibrado · Uso general)',
+      L: 'L · 18 mm (Transición suave · Mínimo balanceo)'
+    };
+    document.querySelectorAll('.corridor-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.corridor = btn.dataset.corridor;
+        document.querySelectorAll('.corridor-btn').forEach(b => {
+          b.className = 'corridor-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition';
         });
+        btn.className = 'corridor-btn bg-sky-600 text-white font-semibold py-1.5 px-2 rounded-lg transition';
+        document.getElementById('corridor-desc').textContent = corridorLabels[state.corridor];
+        updateStatusPill();
+      });
+    });
 
-        // Selector de Vista (Monocular vs VR Side-by-Side)
-        function setViewMode(mode) {
-            state.viewMode = mode;
-            document.querySelectorAll('.view-btn').forEach(b => {
-                b.className = b.dataset.view === mode
-                    ? 'view-btn bg-sky-600 text-white font-semibold py-1.5 px-2 rounded-lg transition'
-                    : 'view-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition';
-            });
-            if (mode === 'vr') {
-                sliderHandle.classList.add('hidden');
-            } else if (state.design === 'compare') {
-                sliderHandle.classList.remove('hidden');
-            }
-            updateStatusPill();
-        }
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      document.querySelectorAll('.view-btn').forEach(b => {
+        b.className = b.dataset.view === mode
+          ? 'view-btn bg-sky-600 text-white font-semibold py-1.5 px-2 rounded-lg transition'
+          : 'view-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition';
+      });
+      if (mode === 'vr') {
+        sliderHandle.classList.add('hidden');
+      } else if (state.design === 'compare') {
+        sliderHandle.classList.remove('hidden');
+      }
+      updateStatusPill();
+    }
 
-        document.querySelectorAll('.view-btn').forEach(btn => {
-            btn.addEventListener('click', () => setViewMode(btn.dataset.view));
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.addEventListener('click', () => setViewMode(btn.dataset.view));
+    });
+
+    document.getElementById('btn-vr-mode').addEventListener('click', async () => {
+      await requestGyroPermission();
+      setViewMode('vr');
+      document.body.classList.add('vr-active');
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    });
+
+    document.getElementById('exit-vr-btn').addEventListener('click', () => {
+      document.body.classList.remove('vr-active');
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    document.getElementById('btn-heatmap').addEventListener('click', (e) => {
+      state.heatmap = !state.heatmap;
+      e.currentTarget.classList.toggle('ring-2', state.heatmap);
+      e.currentTarget.classList.toggle('ring-amber-400', state.heatmap);
+      e.currentTarget.classList.toggle('bg-amber-500/20', state.heatmap);
+    });
+
+    const dipSlider = document.getElementById('dip-slider');
+    dipSlider.addEventListener('input', () => {
+      state.dip = parseInt(dipSlider.value, 10);
+      document.getElementById('dip-val').textContent = `${state.dip} mm`;
+    });
+
+    const sphSlider = document.getElementById('sph-slider');
+    const cylSlider = document.getElementById('cyl-slider');
+    const axisSlider = document.getElementById('axis-slider');
+    const addSlider = document.getElementById('add-slider');
+
+    function formatDiopter(val, forcePlus = false) {
+      const n = parseFloat(val);
+      const sign = n > 0 ? '+' : (n === 0 && forcePlus ? '+' : '');
+      return `${sign}${n.toFixed(2)} D`;
+    }
+
+    function syncSlidersToActiveEye() {
+      const rx = state.rx[state.activeEye];
+      sphSlider.value = rx.sph;
+      cylSlider.value = rx.cyl;
+      axisSlider.value = rx.axis;
+      addSlider.value = rx.add;
+      document.getElementById('sph-val').textContent = formatDiopter(rx.sph);
+      document.getElementById('cyl-val').textContent = formatDiopter(rx.cyl);
+      document.getElementById('axis-val').textContent = `${rx.axis}°`;
+      document.getElementById('add-val').textContent = formatDiopter(rx.add, true);
+    }
+
+    document.querySelectorAll('.eye-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        state.activeEye = tab.dataset.eye;
+        document.querySelectorAll('.eye-tab').forEach(t => {
+          t.className = t.dataset.eye === state.activeEye
+            ? 'eye-tab bg-sky-600 text-white text-xs font-bold py-1.5 rounded-lg transition'
+            : 'eye-tab text-slate-400 hover:text-white text-xs font-bold py-1.5 rounded-lg transition';
         });
-
-        // Botón Pantalla Completa VR
-        document.getElementById('btn-vr-mode').addEventListener('click', async () => {
-            await requestGyroPermission();
-            setViewMode('vr');
-            document.body.classList.add('vr-active');
-            if (document.documentElement.requestFullscreen) {
-                document.documentElement.requestFullscreen().catch(() => { });
-            }
-        });
-
-        document.getElementById('exit-vr-btn').addEventListener('click', () => {
-            document.body.classList.remove('vr-active');
-            if (document.fullscreenElement) {
-                document.exitFullscreen().catch(() => { });
-            }
-        });
-
-        // Botón Mapa Óptico
-        document.getElementById('btn-heatmap').addEventListener('click', (e) => {
-            state.heatmap = !state.heatmap;
-            e.currentTarget.classList.toggle('ring-2', state.heatmap);
-            e.currentTarget.classList.toggle('ring-amber-400', state.heatmap);
-            e.currentTarget.classList.toggle('bg-amber-500/20', state.heatmap);
-        });
-
-        // DIP Slider
-        const dipSlider = document.getElementById('dip-slider');
-        dipSlider.addEventListener('input', () => {
-            state.dip = parseInt(dipSlider.value, 10);
-            document.getElementById('dip-val').textContent = `${state.dip} mm`;
-        });
-
-        // Tabs OD / OI y Sliders RX
-        const sphSlider = document.getElementById('sph-slider');
-        const cylSlider = document.getElementById('cyl-slider');
-        const axisSlider = document.getElementById('axis-slider');
-        const addSlider = document.getElementById('add-slider');
-
-        function formatDiopter(val, forcePlus = false) {
-            const n = parseFloat(val);
-            const sign = n > 0 ? '+' : (n === 0 && forcePlus ? '+' : '');
-            return `${sign}${n.toFixed(2)} D`;
-        }
-
-        function syncSlidersToActiveEye() {
-            const rx = state.rx[state.activeEye];
-            sphSlider.value = rx.sph;
-            cylSlider.value = rx.cyl;
-            axisSlider.value = rx.axis;
-            addSlider.value = rx.add;
-            document.getElementById('sph-val').textContent = formatDiopter(rx.sph);
-            document.getElementById('cyl-val').textContent = formatDiopter(rx.cyl);
-            document.getElementById('axis-val').textContent = `${rx.axis}°`;
-            document.getElementById('add-val').textContent = formatDiopter(rx.add, true);
-        }
-
-        document.querySelectorAll('.eye-tab').forEach(tab => {
-            tab.addEventListener('click', () => {
-                state.activeEye = tab.dataset.eye;
-                document.querySelectorAll('.eye-tab').forEach(t => {
-                    t.className = t.dataset.eye === state.activeEye
-                        ? 'eye-tab bg-sky-600 text-white text-xs font-bold py-1.5 rounded-lg transition'
-                        : 'eye-tab text-slate-400 hover:text-white text-xs font-bold py-1.5 rounded-lg transition';
-                });
-                syncSlidersToActiveEye();
-                updateStatusPill();
-            });
-        });
-
-        sphSlider.addEventListener('input', () => {
-            state.rx[state.activeEye].sph = parseFloat(sphSlider.value);
-            syncSlidersToActiveEye();
-        });
-        cylSlider.addEventListener('input', () => {
-            state.rx[state.activeEye].cyl = parseFloat(cylSlider.value);
-            syncSlidersToActiveEye();
-        });
-        axisSlider.addEventListener('input', () => {
-            state.rx[state.activeEye].axis = parseInt(axisSlider.value, 10);
-            syncSlidersToActiveEye();
-        });
-        addSlider.addEventListener('input', () => {
-            state.rx[state.activeEye].add = parseFloat(addSlider.value);
-            syncSlidersToActiveEye();
-        });
-
-        document.getElementById('btn-copy-rx').addEventListener('click', () => {
-            state.rx.OI = { ...state.rx.OD };
-            syncSlidersToActiveEye();
-        });
-
-        // Fuente Visual (Escenas / Cámara / Subir foto)
-        document.querySelectorAll('.src-btn').forEach(btn => {
-            btn.addEventListener('click', async () => {
-                const src = btn.dataset.source;
-                if (src === 'camera') {
-                    try {
-                        if (!cameraStream) {
-                            cameraStream = await navigator.mediaDevices.getUserMedia({
-                                video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
-                                audio: false
-                            });
-                            videoEl.srcObject = cameraStream;
-                            await videoEl.play();
-                        }
-                        state.source = 'camera';
-                        document.getElementById('camera-error').classList.add('hidden');
-                    } catch (err) {
-                        document.getElementById('camera-error').classList.remove('hidden');
-                        return;
-                    }
-                } else {
-                    state.source = src;
-                    renderTestScene();
-                }
-
-                document.querySelectorAll('.src-btn').forEach(b => {
-                    b.className = b.dataset.source === state.source
-                        ? 'src-btn bg-sky-600 text-white font-medium py-1.5 px-2 rounded-lg transition'
-                        : 'src-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition';
-                });
-            });
-        });
-
-        document.getElementById('upload-img').addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const img = new Image();
-            img.onload = () => {
-                customImage = img;
-                state.source = 'custom';
-                renderTestScene();
-                document.querySelectorAll('.src-btn').forEach(b => {
-                    b.className = 'src-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition';
-                });
-            };
-            img.src = URL.createObjectURL(file);
-        });
-
-        // Plano de Enfoque (Auto / Lejos / Medio / Cerca)
-        const planeNames = {
-            auto: 'Auto (Giroscopio)',
-            far: 'Fijo: Lejos (∞)',
-            mid: 'Fijo: Intermedio',
-            near: 'Fijo: Cerca (40 cm)'
-        };
-        document.querySelectorAll('.plane-btn').forEach(btn => {
-            btn.addEventListener('click', async () => {
-                const mode = btn.dataset.plane;
-                state.focusPlaneMode = mode;
-                if (mode === 'auto') {
-                    await requestGyroPermission();
-                } else if (mode === 'far') {
-                    state.objectFocusT = 0.0;
-                } else if (mode === 'mid') {
-                    state.objectFocusT = 0.5;
-                } else if (mode === 'near') {
-                    state.objectFocusT = 1.0;
-                }
-                document.querySelectorAll('.plane-btn').forEach(b => {
-                    b.className = b.dataset.plane === mode
-                        ? 'plane-btn bg-sky-600 text-white font-medium py-1.5 px-2 rounded-lg transition'
-                        : 'plane-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition';
-                });
-                document.getElementById('gyro-pill').textContent = `Plano: ${planeNames[mode]}`;
-            });
-        });
-
         syncSlidersToActiveEye();
-    </script>
-</body>
+        updateStatusPill();
+      });
+    });
 
+    sphSlider.addEventListener('input', () => {
+      state.rx[state.activeEye].sph = parseFloat(sphSlider.value);
+      syncSlidersToActiveEye();
+    });
+    cylSlider.addEventListener('input', () => {
+      state.rx[state.activeEye].cyl = parseFloat(cylSlider.value);
+      syncSlidersToActiveEye();
+    });
+    axisSlider.addEventListener('input', () => {
+      state.rx[state.activeEye].axis = parseInt(axisSlider.value, 10);
+      syncSlidersToActiveEye();
+    });
+    addSlider.addEventListener('input', () => {
+      state.rx[state.activeEye].add = parseFloat(addSlider.value);
+      syncSlidersToActiveEye();
+    });
+
+    document.getElementById('btn-copy-rx').addEventListener('click', () => {
+      state.rx.OI = { ...state.rx.OD };
+      syncSlidersToActiveEye();
+    });
+
+    // Fuente Visual (Escenas / Cámara con fallback / Subir foto)
+    document.querySelectorAll('.src-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const src = btn.dataset.source;
+        if (src === 'camera') {
+          try {
+            if (!cameraStream) {
+              try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                  video: { facingMode: { ideal: 'environment' } },
+                  audio: false
+                });
+              } catch (firstErr) {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                  video: true,
+                  audio: false
+                });
+              }
+              videoEl.srcObject = cameraStream;
+              await videoEl.play();
+            }
+            state.source = 'camera';
+            document.getElementById('camera-error').classList.add('hidden');
+          } catch (err) {
+            const errEl = document.getElementById('camera-error');
+            errEl.textContent = `Error cámara: ${err.name || 'Permiso/HTTPS'}`;
+            errEl.classList.remove('hidden');
+            return;
+          }
+        } else {
+          state.source = src;
+          renderTestScene();
+        }
+
+        document.querySelectorAll('.src-btn').forEach(b => {
+          b.className = b.dataset.source === state.source
+            ? 'src-btn bg-sky-600 text-white font-medium py-1.5 px-2 rounded-lg transition'
+            : 'src-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition';
+        });
+      });
+    });
+
+    document.getElementById('upload-img').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        customImage = img;
+        state.source = 'custom';
+        renderTestScene();
+        document.querySelectorAll('.src-btn').forEach(b => {
+          b.className = 'src-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition';
+        });
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    const planeNames = {
+      auto: 'Auto (Giroscopio)',
+      far: 'Fijo: Lejos (∞)',
+      mid: 'Fijo: Intermedio',
+      near: 'Fijo: Cerca (40 cm)'
+    };
+    document.querySelectorAll('.plane-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const mode = btn.dataset.plane;
+        state.focusPlaneMode = mode;
+        if (mode === 'auto') {
+          await requestGyroPermission();
+        } else if (mode === 'far') {
+          state.objectFocusT = 0.0;
+        } else if (mode === 'mid') {
+          state.objectFocusT = 0.5;
+        } else if (mode === 'near') {
+          state.objectFocusT = 1.0;
+        }
+        document.querySelectorAll('.plane-btn').forEach(b => {
+          b.className = b.dataset.plane === mode
+            ? 'plane-btn bg-sky-600 text-white font-medium py-1.5 px-2 rounded-lg transition'
+            : 'plane-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 px-2 rounded-lg transition';
+        });
+        document.getElementById('gyro-pill').textContent = `Plano: ${planeNames[mode]}`;
+      });
+    });
+
+    syncSlidersToActiveEye();
+  </script>
+</body>
 </html>
